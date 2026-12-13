@@ -60,7 +60,7 @@ function clean_(data) {
   Object.keys(src).forEach(function (k) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < '2026-12-01' || k > '2027-03-10') return;
     var x = src[k] || {}, c = function (v, max) { v = Math.floor(+v || 0); return Math.max(0, Math.min(max, v)); };
-    d[k] = {qs: c(x.qs, 21600), qt: c(x.qt, 14400), bs: c(x.bs, 21600), bt: c(x.bt, 14400), z: c(x.z, 20000), s: c(x.s, 20000), fa: x.fa ? 1 : 0, th: x.th ? 1 : 0};
+    d[k] = {qs: c(x.qs, 21600), qt: c(x.qt, 14400), bs: c(x.bs, 21600), bt: c(x.bt, 14400), z: c(x.z, 20000), s: c(x.s, 20000), fa: x.fa ? 1 : 0, th: x.th ? 1 : 0, u: c(x.u, 4102444800000)};
   });
   var m = (data && data.m) || {};
   var books = {};
@@ -119,15 +119,32 @@ function login_(b) {
   }
   return {ok: false, err: 'not_found'};
 }
+// Бірнеше телефоннан кірсе деректер өшпеуі үшін: әр күн бойынша жаңасын (u) аламыз, ескі күндер сақталады
+function merge_(a, b) {
+  var d = {}, k;
+  for (k in a.d) d[k] = a.d[k];
+  for (k in b.d) {
+    var x = b.d[k], y = d[k];
+    if (!y || (x.u || 0) > (y.u || 0)) d[k] = x;
+    else if ((x.u || 0) === (y.u || 0)) d[k] = {qs: Math.max(x.qs, y.qs), qt: Math.max(x.qt, y.qt), bs: Math.max(x.bs, y.bs), bt: Math.max(x.bt, y.bt), z: Math.max(x.z, y.z), s: Math.max(x.s, y.s), fa: x.fa || y.fa ? 1 : 0, th: x.th || y.th ? 1 : 0, u: x.u || 0};
+  }
+  var books = {}, id;
+  for (id in a.m.books) books[id] = a.m.books[id];
+  for (id in b.m.books) if (!books[id] || b.m.books[id][0] > books[id][0]) books[id] = b.m.books[id];
+  var m = {qpage: Math.max(a.m.qpage, b.m.qpage), qr: b.m.qr || a.m.qr, books: books, cur: b.m.cur || a.m.cur, curName: b.m.curName || a.m.curName};
+  return {d: d, m: m};
+}
 function save_(b) {
   var r = rows_();
   for (var i = 1; i < r.v.length; i++) {
     if (r.v[i][3] !== b.token || !b.token) continue;
-    var data = clean_(b.data);
+    var inc = clean_(b.data), old = {};
+    try { old = clean_(JSON.parse(r.v[i][11] || '{}')); } catch (err) { old = clean_({}); }
+    var data = merge_(old, inc);
     var sc = score_(data.d, today_());
     var cur = data.m.cur, bp = cur && data.m.books[cur] ? Math.round(Math.min(1, (data.m.books[cur][0] + 1) / data.m.books[cur][1]) * 100) : 0;
     r.s.getRange(i + 1, 6, 1, 7).setValues([[new Date(), sc.pts, sc.st, Math.round(data.m.qpage / 604 * 100), data.m.curName || '', bp, JSON.stringify(data)]]);
-    return {ok: true, pts: sc.pts, st: sc.st};
+    return {ok: true, pts: sc.pts, st: sc.st, data: data};
   }
   return {ok: false, err: 'token'};
 }
