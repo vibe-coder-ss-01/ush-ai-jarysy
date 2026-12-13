@@ -389,7 +389,7 @@ $('regSwap').onclick=()=>{loginMode=!loginMode;$('rGrpWrap').classList.toggle('h
  $('regSwap').textContent=loginMode?'Жаңа тіркелу':'Бұрын тіркелгенмін, кіру';$('regHint').textContent=loginMode?'Тіркелген никнейм мен PIN-ді жаз.':'Никнейм мен 4 таңбалы PIN ойлап тап. PIN басқа телефоннан кіру үшін керек.';$('regErr').textContent=''};
 const ERR={nick_short:'Никнейм тым қысқа.',pin:'PIN 4 саннан тұруы керек.',nick_taken:'Бұл никнейм бос емес, басқасын таңда.',pin_wrong:'PIN қате.',not_found:'Мұндай никнейм табылмады.',grp:'Тобыңды таңда.'};
 $('regForm').addEventListener('submit',async e=>{e.preventDefault();const nick=$('rNick').value.trim().replace(/\s+/g,' '),pin=$('rPin').value.trim();
- if(nick.length<2){$('regErr').textContent=ERR.nick_short;return}if(!/^\d{4}$/.test(pin)){$('regErr').textContent=ERR.pin;return}
+ if(nick.length<(loginMode?1:2)){$('regErr').textContent=ERR.nick_short;return}if(!/^\d{4}$/.test(pin)){$('regErr').textContent=ERR.pin;return}
  if(!loginMode&&API&&!regGrp){$('regErr').textContent=ERR.grp;return}
  $('regBtn').disabled=true;$('regErr').textContent='';
  try{if(!API){acc={id:'local',nick,token:''};}
