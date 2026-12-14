@@ -34,7 +34,7 @@ function normNick_(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice
 /* ---------- scoring (сайттағы кодпен бірдей) ---------- */
 function addDays_(k, n) { var p = k.split('-'); var d = new Date(Date.UTC(+p[0], p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
 function phase_(k) { for (var i = 0; i < MONTHS.length; i++) if (k >= MONTHS[i].from && k <= MONTHS[i].to) return MONTHS[i]; return k < START ? MONTHS[0] : MONTHS[2]; }
-function weekStart_(k) { var p = k.split('-'); var d = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); var w = (d.getUTCDay() + 6) % 7; return addDays_(k, -w); }
+function weekStart_(k) { var p = k.split('-'); var d = new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); var w = d.getUTCDay(); return addDays_(k, -w); } // апта жексенбі ақшамынан басталады (сайтта "дүйсенбі")
 function qm_(x) { return Math.floor(((+x.qs || 0) + (+x.qt || 0)) / 60); }
 function bm_(x) { return Math.floor(((+x.bs || 0) + (+x.bt || 0)) / 60); }
 function score_(d, today) {

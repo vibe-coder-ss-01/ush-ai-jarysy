@@ -314,7 +314,7 @@ const pLab=p=>p<=BOOKA?['Мәңгі мұғжиза',p]:['Кемелдік кіл
 function rangeTxt(a,b){const A=pLab(a),B=pLab(b);return A[0]===B[0]?`«${A[0]}», ${A[1]}–${B[1]} бет`:`«${A[0]}» ${A[1]}-беттен «${B[0]}» ${B[1]}-бетке дейін`}
 const phaseOf=k=>MONTHS.find(m=>k>=m.from&&k<=m.to)||(k<START?MONTHS[0]:MONTHS[2]);
 const QUIZZES=['2026-12-18','2027-01-01','2027-01-08','2027-01-15','2027-01-22','2027-01-29','2027-02-05','2027-02-12','2027-02-19','2027-02-26','2027-03-05'].concat(['2026-12-25']).sort().map((d,i,a)=>{const dn=diff(START,d);const pd=i?diff(START,a[i-1]):0;return{d,from:planEnd(pd)+1,to:planEnd(dn)}});
-const weekStart=k=>{const w=(parse(k).getDay()+6)%7;return addDays(k,-w)};
+const weekStart=k=>{const w=parse(k).getDay();return addDays(k,-w)};
 const qmOf=x=>Math.floor(((x.qs||0)+(x.qt||0))/60);
 const bmOf=x=>Math.floor(((x.bs||0)+(x.bt||0))/60);
 function dayPts(k,x){if(!x)return 0;const m=phaseOf(k),q=qmOf(x),b=bmOf(x),z=x.z||0,s=x.s||0;
