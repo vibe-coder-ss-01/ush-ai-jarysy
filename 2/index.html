@@ -231,7 +231,7 @@ dialog::backdrop{background:rgba(20,8,24,.55)}
     <div class="seg4 seg3 hidden" role="group" aria-label="Топ" id="lbAdm"><button data-g="1" aria-pressed="true">1-топ</button><button data-g="2" aria-pressed="false">2-топ</button><button data-g="3" aria-pressed="false">3-топ</button></div>
     <div class="seg4" role="group" aria-label="Кезең" id="lbTabs"><button data-t="-1" aria-pressed="true">Жалпы</button><button data-t="0" aria-pressed="false">Ережеп</button><button data-t="1" aria-pressed="false">Шағбан</button><button data-t="2" aria-pressed="false">Рамазан</button></div>
     <div class="card"><p class="mut hidden" id="lbMonth" style="margin-top:0"></p><ol class="lb" id="lb"></ol><p class="mut" id="lbEmpty">Әзірге ешкім тіркелмеген.</p></div>
-    <div class="card hidden" id="lbGc"><h2>Топтар</h2><ol class="lb" id="lbG"></ol></div>
+    <div class="card hidden" id="lbGc"><h2>Топтар</h2><p class="mut">Топ мүшелерінің орташа ұпайы (адам саны әртүрлі болғандықтан).</p><ol class="lb" id="lbG"></ol></div>
     <div class="card hidden" id="lbSc"><h2>Ең ұзақ серия</h2><p class="mut" style="margin-top:0">Нормасын қатарынан ең көп күн орындағандар</p><table><tbody id="lbS"></tbody></table></div>
     <div class="card">
       <h2>Бәріміз бірге</h2>
@@ -537,9 +537,9 @@ async function loadBoard(){if(!API){board={players:acc?[{id:acc.id,nick:acc.nick
 let lbT=-1;
 $('lbTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lbT=+b.dataset.t;$('lbTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRating()});
 function renderSite2(val){const P=(board&&board.players)||[];
- const G=[1,2,3].map(g=>{const m=P.filter(p=>+p.grp===g);return{g,n:m.length,v:m.reduce((a,p)=>a+val(p),0)}}).sort((a,b)=>b.v-a.v);
+ const G=[1,2,3].map(g=>{const m=P.filter(p=>+p.grp===g);const t=m.reduce((a,p)=>a+val(p),0);return{g,n:m.length,t,v:m.length?Math.round(t/m.length):0}}).sort((a,b)=>b.v-a.v);
  $('lbGc').classList.toggle('hidden',!P.some(p=>+p.grp));
- $('lbG').innerHTML=G.map((x,i)=>`<li class="${acc&&+acc.grp===x.g?'me':''} ${i===0&&x.v>0?'r1':''}"><span class="rk">${i+1}</span><div><div class="nm">${x.g}-топ</div><div class="pc">${x.n} адам</div></div><span class="pt">${x.v}<small>ұпай</small></span></li>`).join('');
+ $('lbG').innerHTML=G.map((x,i)=>`<li class="${acc&&+acc.grp===x.g?'me':''} ${i===0&&x.v>0?'r1':''}"><span class="rk">${i+1}</span><div><div class="nm">${x.g}-топ</div><div class="pc">${x.n} адам · барлығы ${x.t}</div></div><span class="pt">${x.v}<small>орташа</small></span></li>`).join('');
  const has=P.some(p=>Array.isArray(p.bs));$('lbSc').classList.toggle('hidden',!has);if(!has)return;
  $('lbS').innerHTML=['Құран','Кітап','Зікір','Салауат'].map((nm,j)=>{const mx=Math.max(0,...P.map(p=>+(p.bs||[])[j]||0));const W=mx>0?P.filter(p=>+(p.bs||[])[j]===mx).map(p=>esc(p.nick)):[];
   return `<tr><td><b>${nm}</b><br><span class="mut">${W.length?W.join(', '):'әзірге жоқ'}</span></td><td class="n">${mx?mx+' күн':''}</td></tr>`}).join('')}
