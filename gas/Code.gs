@@ -164,6 +164,13 @@ function openQuizDate_() {
   }
   return '';
 }
+// Жеке ерекшелік: {ойыншы id: [квиз күні, қай уақытқа дейін]}
+var QUIZ_EXTRA = {'153b5924': ['2026-12-18', '2026-12-18T22:00:00+03:00']}; // DK, 18.12 Доха 22:00-ге дейін
+function quizDateFor_(b) {
+  var d = openQuizDate_(); if (d) return d;
+  var p = player_(b.token), x = p && QUIZ_EXTRA[p.id];
+  return (x && new Date() < new Date(x[1])) ? x[0] : '';
+}
 function quizRows_(date) {
   var s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('quiz');
   if (!s) return [];
@@ -181,7 +188,7 @@ function player_(token) {
   return null;
 }
 function quiz_(b) {
-  var date = openQuizDate_();
+  var date = quizDateFor_(b);
   if (!date) return {ok: true, open: false};
   var rows = quizRows_(date);
   if (!rows.length) return {ok: true, open: false, none: true};
@@ -192,7 +199,7 @@ function quiz_(b) {
 }
 function answer_(b) {
   var p = player_(b.token); if (!p) return {ok: false, err: 'token'};
-  var date = openQuizDate_(); if (!date || date !== b.date) return {ok: false, err: 'closed'};
+  var date = quizDateFor_(b); if (!date || date !== b.date) return {ok: false, err: 'closed'};
   var rows = quizRows_(date); if (!rows.length) return {ok: false, err: 'closed'};
   var rs = results_(), prev = rs.getDataRange().getValues().slice(1);
   for (var i = 0; i < prev.length; i++) if (prev[i][0] === p.id && fmtDate_(prev[i][2]) === date) return {ok: false, err: 'done'};
