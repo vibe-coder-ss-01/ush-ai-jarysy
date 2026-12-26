@@ -266,10 +266,11 @@ function board_(b) {
     var row = r.v[i], data = {};
     if (!admin && !open && grpOf_(row[12]) !== g) continue;
     try { data = JSON.parse(row[11] || '{}'); } catch (err) {}
-    var d = data.d || {}, sc = score_(d, t);
-    Object.keys(d).forEach(function (k) { if (k < START || k > END) return; tq += qm_(d[k]); tb += bm_(d[k]); tz += +d[k].z || 0; ts += +d[k].s || 0; });
+    var d = data.d || {}, sc = score_(d, t), sm = [0, 0, 0, 0];
+    Object.keys(d).forEach(function (k) { if (k < START || k > END || k > t) return; var a = [qm_(d[k]), bm_(d[k]), +d[k].z || 0, +d[k].s || 0]; for (var j = 0; j < 4; j++) sm[j] += a[j]; });
+    tq += sm[0]; tb += sm[1]; tz += sm[2]; ts += sm[3];
     var qz = QP[row[0]]; if (qz) { sc.pts += qz.pts; for (var j = 0; j < 3; j++) sc.mp[j] += qz.mp[j]; }
-    list.push({id: row[0], grp: grpOf_(row[12]), nick: row[1], pts: sc.pts, mp: sc.mp, st: sc.st, qp: +row[8] || 0, book: row[9] || '', bp: +row[10] || 0, bs: best_(d, t)});
+    list.push({id: row[0], grp: grpOf_(row[12]), nick: row[1], pts: sc.pts, mp: sc.mp, st: sc.st, qp: +row[8] || 0, book: row[9] || '', bp: +row[10] || 0, bs: best_(d, t), sum: sm});
   }
   list.sort(function (a, b) { return b.pts - a.pts || b.st - a.st; });
   return {ok: true, today: t, grp: g, admin: admin, open: open, players: list, total: {q: tq, b: tb, z: tz, s: ts}};
