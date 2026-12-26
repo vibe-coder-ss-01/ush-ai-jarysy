@@ -417,7 +417,8 @@ function curBook(){for(const b of BOOKS){const p=data.m.books[b.id];if(!p||p[0]+
 function bookPct(b){const p=b&&data.m.books[b.id];return p?Math.min(100,Math.round((p[0]+1)/p[1]*100)):0}
 const tEl=t=>Math.floor((t.acc||0)+(t.p?0:(Date.now()-t.at)/1000));
 function tPause(at){const t=LS.get('rr3-timer',null);if(!t||t.p)return;const e=Math.max(t.at,Math.min(at||Date.now(),Date.now()));t.acc=(t.acc||0)+(e-t.at)/1000;t.p=1;LS.set('rr3-timer',t)}
-function tResume(){let t=LS.get('rr3-timer',null);if(!t)return;if(!t.p&&t.seen&&Date.now()-t.seen>15000)tPause(t.seen);t=LS.get('rr3-timer',null);if(t.p){t.p=0;t.at=Date.now();t.seen=Date.now();LS.set('rr3-timer',t)}}
+var RDR_OPEN=false;
+function tResume(){if(RDR_OPEN)return;let t=LS.get('rr3-timer',null);if(!t)return;if(!t.p&&t.seen&&Date.now()-t.seen>15000)tPause(t.seen);t=LS.get('rr3-timer',null);if(t.p){t.p=0;t.at=Date.now();t.seen=Date.now();LS.set('rr3-timer',t)}}
 tResume();setInterval(()=>{if(document.visibilityState!=='visible')return;const t=LS.get('rr3-timer',null);if(t&&!t.p){t.seen=Date.now();LS.set('rr3-timer',t)}},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tPause();else{tResume();try{renderToday()}catch(e){}}});
 addEventListener('pagehide',()=>tPause());
@@ -452,7 +453,7 @@ function renderToday(){renderQuizCard();
   <div class="sub" style="margin:8px 0 0">Таймер: мұсхафтан не <a href="https://quran.kz" target="_blank" rel="noopener">Quran.kz</a> сайтынан оқығанда қос.</div></div>`+
  `<div class="norm"><div class="nh"><h3>Кітап</h3><span class="v">${b} / ${m.b} мин</span></div>${bar(b,m.b)}
   <div class="sub">${bk?esc(bk.title)+': '+bookPct(bk)+'% оқылды':'Бекітілген кітаптар жақында қосылады'}</div>${planLine()}${timerHtml('b')}
-  <div class="row"><button class="pri" data-act="bread" ${bk?'':'disabled'}>Сайтта оқу</button><button data-act="btimer" ${tcur?'disabled':''}>Таймер</button><button data-act="bman">Қолмен</button></div></div>`+
+  <div class="row"><button class="pri" data-act="bread" ${bk?'':'disabled'}>Сайтта оқу</button>${SITE2?'':`<button data-act="btimer" ${tcur?'disabled':''}>Таймер</button><button data-act="bman">Қолмен</button>`}</div></div>`+
  `<div class="norm"><div class="nh"><h3>Зікір</h3><span class="v">${x.z||0} / ${m.z}</span></div>${bar(x.z||0,m.z)}
   <button class="tasbih" data-act="z"><span class="ar">سُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ</span>Субханаллаһи уәл-хамдулилләһи уә лә иләһә иллаллаһу уаллаһу әкбар<b>${x.z||0}</b></button><div class="row"><button data-act="zman">Санын жазу</button></div></div>`+
  `<div class="norm"><div class="nh"><h3>Салауат</h3><span class="v">${x.s||0} / ${m.s}</span></div>${bar(x.s||0,m.s)}
@@ -471,15 +472,16 @@ $('normsCard').addEventListener('click',e=>{const b=e.target.closest('[data-act]
  if(a==='fa'||a==='th'){x[a]=x[a]?0:1;mark(x);touch();renderToday();return}
  if(a==='qread'){openQ(data.m.qlast||1);return}
  if(a==='bread'){openBook(curBook());return}
- if(a==='qtimer'||a==='btimer'){LS.set('rr3-timer',{kind:a[0],at:Date.now(),seen:Date.now(),day:sel});renderToday();return}
+ if(SITE2&&(a==='btimer'||a==='bman'))return;if(a==='qtimer'||a==='btimer'){LS.set('rr3-timer',{kind:a[0],at:Date.now(),seen:Date.now(),day:sel});renderToday();return}
  if(a==='stop'){stopTimer()}
  if(a==='qman'||a==='bman'||a==='zman'||a==='sman')manualAdd(a[0]);
  if(a==='fix')fixDay()});
 function fixDay(){const k=sel,x=day(k),q=qmOf(x),b=bmOf(x),inp=(id,lb,v)=>`<label class="f" for="${id}">${lb}</label><input id="${id}" inputmode="numeric" maxlength="5" value="${v}">`;
- ask(`<h2>${k===today?'Бүгінгі':'Кешегі'} деректі түзету</h2><p class="mut" style="margin-top:0">Дұрыс санды жаз. Бұл қосу емес, санды ауыстыру.</p>`+inp('fQ','Құран, минут',q)+inp('fB','Кітап, минут',b)+inp('fZ','Зікір, саны',x.z||0)+inp('fS','Салауат, саны',x.s||0)+
+ ask(`<h2>${k===today?'Бүгінгі':'Кешегі'} деректі түзету</h2><p class="mut" style="margin-top:0">Дұрыс санды жаз. Бұл қосу емес, санды ауыстыру.</p>`+inp('fQ','Құран, минут',q)+inp('fB',SITE2?'Кітап, минут (тек азайтуға болады)':'Кітап, минут',b)+inp('fZ','Зікір, саны',x.z||0)+inp('fS','Салауат, саны',x.s||0)+
   `<label class="sw"><span>Ораза ұстадым</span><input type="checkbox" id="fFa" ${x.fa?'checked':''}></label><label class="sw"><span>Түнде тұрдым (тәһажжуд)</span><input type="checkbox" id="fTh" ${x.th?'checked':''}></label>`,
-  [['Сақтау',()=>{const n=(id,mx)=>{const v=parseInt($(id).value);return v>=0?Math.min(v,mx):null};const nq=n('fQ',360),nb=n('fB',360),nz=n('fZ',20000),ns=n('fS',20000);
+  [['Сақтау',()=>{const n=(id,mx)=>{const v=parseInt($(id).value);return v>=0?Math.min(v,mx):null};const nq=n('fQ',360);let nb=n('fB',360);const nz=n('fZ',20000),ns=n('fS',20000);
    if(nq!==null&&nq!==q){const t=nq*60,qs=x.qs||0;if(t<=qs){x.qs=t;x.qt=0}else x.qt=t-qs}
+   if(SITE2&&nb!==null&&nb>b)nb=b;
    if(nb!==null&&nb!==b){const t=nb*60,bs=x.bs||0;if(t<=bs){x.bs=t;x.bt=0}else x.bt=t-bs}
    if(nz!==null)x.z=nz;if(ns!==null)x.s=ns;x.fa=$('fFa').checked?1:0;x.th=$('fTh').checked?1:0;mark(x);touch(300);renderToday()}],['Бас тарту',null]])}
 function manualAdd(kind){const isMin=kind==='q'||kind==='b',nm={q:'Құран',b:'Кітап',z:'Зікір',s:'Салауат'}[kind],mx=isMin?180:2000,k=sel;
@@ -487,7 +489,7 @@ function manualAdd(kind){const isMin=kind==='q'||kind==='b',nm={q:'Құран',b
   [['Қосу',()=>{const v=parseInt($('mVal').value);if(!(v>0&&v<=mx)){ask(`<p>1-ден ${mx}-ге дейінгі сан жаз.</p>`,[['Жарайды',()=>manualAdd(kind)]]);return}
    const x=mark(day(k));if(kind==='q'){x.qt=(x.qt||0)+v*60;const rg=qrRange(($('mPg')||{}).value);if(rg)qrMark(rg[0],rg[1])}else if(kind==='b')x.bt=(x.bt||0)+v*60;else x[kind]=(x[kind]||0)+v;touch(500);renderToday()}],['Бас тарту',null]]);
  setTimeout(()=>{const i=$('mVal');i&&i.focus()},50)}
-function stopTimer(){const t=LS.get('rr3-timer',null);if(!t)return;let s=tEl(t);const cap=7200;const capped=s>cap;s=Math.min(s,cap);
+function stopTimer(){const t=LS.get('rr3-timer',null);if(!t)return;if(SITE2&&t.kind==='b'){LS.del('rr3-timer');ask('<p>Кітап минуттары тек сайттың ішінде оқығанда саналады, сондықтан бұл таймер есепке алынбады.</p>',[['Жарайды',null]]);renderToday();return}let s=tEl(t);const cap=7200;const capped=s>cap;s=Math.min(s,cap);
  const nm=t.kind==='q'?'Құран':'Кітап';
  ask(`<h2>${nm}: ${Math.floor(s/60)} минут</h2><p class="mut">${capped?'Бір таймер ең көбі 2 сағат санайды. ':''}Осы уақыт бойы шынымен оқыдың ба? Бұл аманат.</p>`+
   (t.kind==='q'?'':''),
@@ -572,14 +574,14 @@ setInterval(()=>{const nk=nowKey();if(nk!==today){today=nk;sel=today;try{renderH
  $('idle').classList.toggle('hidden',active);$('rLive').classList.toggle('idle',!active);if(!active)return;
  const x=mark(day(today));R.sec++;if(R.kind==='q')x.qs=(x.qs||0)+1;else x.bs=(x.bs||0)+1;if(R.sec%30===0)touch(20000);
  $('rLive').textContent=`${Math.floor(R.sec/60)}:${pad(R.sec%60)}`},1000);
-function openReader(r){R={sec:0,...r};lastAct=Date.now();$('rTitle').textContent=r.title;$('rLive').textContent='0:00';$('qnav').classList.toggle('hidden',r.kind!=='q');
+function openReader(r){if(SITE2){tPause();RDR_OPEN=true}R={sec:0,...r};lastAct=Date.now();$('rTitle').textContent=r.title;$('rLive').textContent='0:00';$('qnav').classList.toggle('hidden',r.kind!=='q');
  $('reader').classList.remove('hidden');document.body.style.overflow='hidden';R.show(R.page)}
 function setFs(on){$('reader').classList.toggle('fs',on);try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}if(R)R.show(R.page)}
 $('rFs').onclick=()=>setFs(true);$('rFsX').onclick=()=>setFs(false);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('reader').classList.contains('fs')){$('reader').classList.remove('fs');if(R)R.show(R.page)}});
 new MutationObserver(()=>{$('rFsP').textContent=$('rPage').textContent}).observe($('rPage'),{childList:true,characterData:true,subtree:true});
 let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(R&&R.kind==='b')R.show(R.page)},250)});
-function closeReader(){if(!R)return;if($('reader').classList.contains('fs'))setFs(false);R=null;$('reader').classList.add('hidden');$('idle').classList.add('hidden');document.body.style.overflow='';touch(300);route()}
+function closeReader(){if(!R)return;if(RDR_OPEN){RDR_OPEN=false;setTimeout(tResume,0)}if($('reader').classList.contains('fs'))setFs(false);R=null;$('reader').classList.add('hidden');$('idle').classList.add('hidden');document.body.style.overflow='';touch(300);route()}
 $('rClose').onclick=closeReader;
 const FZ=[0.85,1,1.15,1.3,1.5,1.75];let fz=LS.get('rr3-fz',1);const applyFz=()=>$('rbody').style.setProperty('--fz',FZ[fz]);applyFz();
 const setFz=d=>{fz=Math.max(0,Math.min(FZ.length-1,fz+d));LS.set('rr3-fz',fz);applyFz();$('rMinus').disabled=fz===0;$('rPlus').disabled=fz===FZ.length-1;if(d&&R&&R.pdf)R.show(R.page)};
