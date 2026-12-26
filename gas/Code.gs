@@ -23,7 +23,19 @@ function sheet_() {
 }
 function grpOf_(v) { var g = parseInt(v, 10); return g >= 1 && g <= 3 ? g : 0; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+// Жарыс күні ақшамнан ақшамға дейін (сайттағы nowKey()-мен бірдей): ақшамға дейін — алдыңғы күн.
+function maghribUTC_(k) {
+  var p = k.split('-').map(Number), Y = p[0], M = p[1], D = p[2], lat = 25.286, lon = 51.533;
+  var n = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(Y, 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1);
+  var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  var de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g), R = Math.PI / 180;
+  var ha = Math.acos(Math.cos(90.833 * R) / (Math.cos(lat * R) * Math.cos(de)) - Math.tan(lat * R) * Math.tan(de)) / R;
+  return Date.UTC(Y, M - 1, D) + (720 - 4 * (lon - ha) - eq + 2) * 6e4;
+}
+function today_() {
+  var now = Date.now(), k = new Date(now + 3 * 3600e3).toISOString().slice(0, 10);
+  return now < maghribUTC_(k) ? addDays_(k, -1) : k;
+}
 function hash_(pin, id) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(pin) + ':' + id)
     .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');

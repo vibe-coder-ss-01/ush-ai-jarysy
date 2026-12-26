@@ -549,7 +549,7 @@ function renderRating(){const adm=false;if(adm&&!admG){admG=acc.grp||1;$('lbAdm'
  const mo=lbT>=0?MONTHS[lbT]:null;$('lbMonth').classList.toggle('hidden',!mo);
  if(mo)$('lbMonth').textContent=mo.name+' айының ұпайы'+(today<mo.from?': ай әлі басталған жоқ.':today>mo.to?': ай аяқталды, нәтиже түпкілікті.':', ай жалғасып жатыр.');
  $('lbEmpty').classList.toggle('hidden',L.length>0);
- $('lb').innerHTML=L.map((p,i)=>`<li class="${acc&&p.id===acc.id?'me':''} ${i<3&&p.v>0?'r'+(i+1):''}"><span class="rk">${i+1}</span><div><div class="nm">${esc(p.nick)}</div>${p.book?'<div class="pc">'+esc(String(p.book).slice(0,28))+' '+(+p.bp||0)+'%</div>':''}</div><span class="pt">${p.v}<small>${+p.st||0} күн</small></span></li>`).join('');
+ $('lb').innerHTML=L.map((p,i)=>`<li class="${acc&&p.id===acc.id?'me':''} ${i<3&&p.v>0?'r'+(i+1):''}"><span class="rk">${i+1}</span><div><div class="nm">${esc(p.nick)}</div>${p.book?'<div class="pc">'+esc(String(p.book).slice(0,28))+' '+(+p.bp||0)+'%</div>':''}</div><span class="pt">${p.v}<small>Құран: ${+p.st||0} күн қатарынан</small></span></li>`).join('');
  if(SITE2)renderSite2(val);
  const T=board&&board.total;
  $('grp').innerHTML=T?`<tr><td>Құран оқыдық</td><td class="n">${Math.round(T.q/60)} сағат</td></tr><tr><td>Кітап оқыдық</td><td class="n">${Math.round(T.b/60)} сағат</td></tr><tr><td>Зікір</td><td class="n">${T.z}</td></tr><tr><td>Салауат</td><td class="n">${T.s}</td></tr>`:'<tr><td class="mut">Ортақ деректер қосылғанда көрінеді.</td></tr>'}
