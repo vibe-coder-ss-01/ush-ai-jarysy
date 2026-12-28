@@ -453,7 +453,7 @@ function renderToday(){renderQuizCard();
   <div class="sub" style="margin:8px 0 0">Таймер: мұсхафтан не <a href="https://quran.kz" target="_blank" rel="noopener">Quran.kz</a> сайтынан оқығанда қос.</div></div>`+
  `<div class="norm"><div class="nh"><h3>Кітап</h3><span class="v">${b} / ${m.b} мин</span></div>${bar(b,m.b)}
   <div class="sub">${bk?esc(bk.title)+': '+bookPct(bk)+'% оқылды':'Бекітілген кітаптар жақында қосылады'}</div>${planLine()}${timerHtml('b')}
-  <div class="row"><button class="pri" data-act="bread" ${bk?'':'disabled'}>Сайтта оқу</button></div></div>`+
+  <div class="row"><button class="pri" data-act="bread" ${bk?'':'disabled'}>Сайтта оқу</button><button data-act="btimer" ${tcur?'disabled':''}>Таймер</button></div></div>`+
  `<div class="norm"><div class="nh"><h3>Зікір</h3><span class="v">${x.z||0} / ${m.z}</span></div>${bar(x.z||0,m.z)}
   <button class="tasbih" data-act="z"><span class="ar">سُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ</span>Субханаллаһи уәл-хамдулилләһи уә лә иләһә иллаллаһу уаллаһу әкбар<b>${x.z||0}</b></button><div class="row"><button data-act="zman">Санын жазу</button></div></div>`+
  `<div class="norm"><div class="nh"><h3>Салауат</h3><span class="v">${x.s||0} / ${m.s}</span></div>${bar(x.s||0,m.s)}
@@ -472,7 +472,7 @@ $('normsCard').addEventListener('click',e=>{const b=e.target.closest('[data-act]
  if(a==='fa'||a==='th'){x[a]=x[a]?0:1;mark(x);touch();renderToday();return}
  if(a==='qread'){openQ(data.m.qlast||1);return}
  if(a==='bread'){openBook(curBook());return}
- if(a==='btimer'||a==='bman')return;if(a==='qtimer'||a==='btimer'){LS.set('rr3-timer',{kind:a[0],at:Date.now(),seen:Date.now(),day:sel});renderToday();return}
+ if(a==='bman')return;if(a==='qtimer'||a==='btimer'){const kd=a[0],dy=sel;ask(`<h2>Таймер тек сырттан оқығанда</h2><p>${kd==='q'?'Құранды':'Кітапты'} сайттан тыс жерде (${kd==='q'?'мұсхафтан, басқа қосымшадан':'қағаз кітаптан, басқа қосымшадан'}) оқисың ба?</p><p class="mut">Сайттың ішінде оқысаң, таймер қоспа: сайт минутты өзі санайды. Таймер қоссаң, уақыт екі рет саналып кетеді.</p>`,[['Иә, сырттан оқимын',()=>{LS.set('rr3-timer',{kind:kd,at:Date.now(),seen:Date.now(),day:dy});renderToday()}],['Жоқ, сайтта оқимын',null]]);return}
  if(a==='stop'){stopTimer()}
  if(a==='qman'||a==='bman'||a==='zman'||a==='sman')manualAdd(a[0]);
  if(a==='fix')fixDay()});
@@ -488,9 +488,9 @@ function manualAdd(kind){const isMin=kind==='q'||kind==='b',nm={q:'Құран',b
   [['Қосу',()=>{const v=parseInt($('mVal').value);if(!(v>0&&v<=mx)){ask(`<p>1-ден ${mx}-ге дейінгі сан жаз.</p>`,[['Жарайды',()=>manualAdd(kind)]]);return}
    const x=mark(day(k));if(kind==='q'){x.qt=(x.qt||0)+v*60;const rg=qrRange(($('mPg')||{}).value);if(rg)qrMark(rg[0],rg[1])}else if(kind==='b')x.bt=(x.bt||0)+v*60;else x[kind]=(x[kind]||0)+v;touch(500);renderToday()}],['Бас тарту',null]]);
  setTimeout(()=>{const i=$('mVal');i&&i.focus()},50)}
-function stopTimer(){const t=LS.get('rr3-timer',null);if(!t)return;if(t.kind==='b'){LS.del('rr3-timer');ask('<p>Кітап минуттары тек сайттың ішінде оқығанда саналады, сондықтан бұл таймер есепке алынбады.</p>',[['Жарайды',null]]);renderToday();return}let s=tEl(t);const cap=7200;const capped=s>cap;s=Math.min(s,cap);
+function stopTimer(){const t=LS.get('rr3-timer',null);if(!t)return;let s=tEl(t);const cap=7200;const capped=s>cap;s=Math.min(s,cap);
  const nm=t.kind==='q'?'Құран':'Кітап';
- ask(`<h2>${nm}: ${Math.floor(s/60)} минут</h2><p class="mut">${capped?'Бір таймер ең көбі 2 сағат санайды. ':''}Осы уақыт бойы шынымен оқыдың ба? Бұл аманат.</p>`+
+ ask(`<h2>${nm}: ${Math.floor(s/60)} минут</h2><p class="mut">${capped?'Бір таймер ең көбі 2 сағат санайды. ':''}Осы уақыт бойы сайттан тыс шынымен оқыдың ба? Бұл аманат.</p>`+
   (t.kind==='q'?'':''),
   [['Иә, қосу',()=>{const k=t.day&&t.day>=addDays(today,-1)?t.day:today;const x=mark(day(k));if(t.kind==='q'){x.qt=(x.qt||0)+s;const rg=qrRange(($('tPage')||{}).value);if(rg)qrMark(rg[0],rg[1])}else x.bt=(x.bt||0)+s;
    LS.del('rr3-timer');touch(500);renderToday()}],['Қоспау',()=>{LS.del('rr3-timer');renderToday()}]])}
